@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아시아 일출·일몰</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="일출·일몰">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f6fa;--surface:#fff;--ink:#14213d;--mute:#5d6b85;--line:#dbe3ee;--night:#c9d3e6;--day:#f2b84b;--now:#d6336c;--chip:#14213d;--chipink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1226;--surface:#151b36;--ink:#e8edf8;--mute:#93a0bd;--line:#252d4f;--night:#232c52;--day:#f2b84b;--now:#ff7aa8;--chip:#e8edf8;--chipink:#0d1226;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1226;--surface:#151b36;--ink:#e8edf8;--mute:#93a0bd;--line:#252d4f;--night:#232c52;--day:#f2b84b;--now:#ff7aa8;--chip:#e8edf8;--chipink:#0d1226;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:22px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden}
+.seg label{padding:7px 14px;cursor:pointer;color:var(--mute);font-weight:500}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--chip);color:var(--chipink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--now);outline-offset:-2px}
+input[type=date],select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+h2{font-size:18px;margin:30px 0 4px}
+.ctry{font-weight:700;margin:16px 0 2px;padding-top:10px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(130px,1.1fr) 3fr 58px 58px 74px;gap:6px 14px;align-items:center}
+.axis{color:var(--mute);font-size:12px}
+.axis div{display:flex;justify-content:space-between}
+.row{padding:9px 0;border-top:1px solid var(--line)}
+.nm{font-weight:500}.nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--night)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--day)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--now);border-radius:1px}
+.t{font-variant-numeric:tabular-nums;text-align:right}
+.len{color:var(--mute);font-size:13px;text-align:right}
+.hdr{color:var(--mute);font-size:12px;border:0}
+.note{color:var(--mute);font-size:13px;margin-top:26px}
+.leg{display:inline-block;width:10px;height:10px;border-radius:5px;vertical-align:-1px;margin:0 4px 0 10px}
+@media (max-width:640px){
+.grid{grid-template-columns:1fr 54px 54px 66px}
+.grid .bar,.grid .axis{grid-column:1/-1;grid-row:2}
+.row{padding:10px 0 12px}
+.hdr{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>아시아 일출·일몰 시각표</h1>
+<p class="sub">동북아와 동남아 주요 도시의 해 뜨고 지는 시각을 현지 시간으로 보여줍니다.</p>
+<div class="ctl">
+<div class="seg" role="radiogroup" aria-label="지역">
+<label><input type="radio" name="reg" value="all" checked>전체</label>
+<label><input type="radio" name="reg" value="ne">동북아</label>
+<label><input type="radio" name="reg" value="se">동남아</label>
+</div>
+<label>날짜 <input type="date" id="dt"></label>
+<button id="today" type="button">오늘</button>
+<label>정렬 <select id="sort"><option value="reg">나라별</option><option value="rise">일출 빠른 순</option><option value="len">낮이 긴 순</option></select></label>
+</div>
+<div id="out"></div>
+<p class="note"><span class="leg" style="background:var(--day)"></span>낮 <span class="leg" style="background:var(--night)"></span>밤 <span class="leg" style="background:var(--now);width:3px"></span>지금(오늘 날짜일 때) 막대는 현지 0시부터 24시까지입니다. 시각은 계산식(대기굴절 보정 포함)으로 구한 값이라 공식 발표와 1~2분 차이가 날 수 있습니다.</p>
+</main>
+<script>
+// [지역, 나라, 도시, 위도, 경도, 시간대]
+const C=[
+["ne","대한민국","서울",37.57,126.98,"Asia/Seoul"],["ne","대한민국","부산",35.18,129.08,"Asia/Seoul"],["ne","대한민국","제주",33.5,126.53,"Asia/Seoul"],
+["ne","일본","도쿄",35.68,139.69,"Asia/Tokyo"],["ne","일본","오사카",34.69,135.5,"Asia/Tokyo"],["ne","일본","후쿠오카",33.59,130.4,"Asia/Tokyo"],["ne","일본","삿포로",43.06,141.35,"Asia/Tokyo"],
+["ne","중국","베이징",39.9,116.41,"Asia/Shanghai"],["ne","중국","상하이",31.23,121.47,"Asia/Shanghai"],["ne","중국","광저우",23.13,113.26,"Asia/Shanghai"],["ne","중국","청두",30.57,104.07,"Asia/Shanghai"],
+["ne","홍콩","홍콩",22.32,114.17,"Asia/Hong_Kong"],["ne","대만","타이베이",25.03,121.57,"Asia/Taipei"],
+["ne","몽골","울란바토르",47.89,106.91,"Asia/Ulaanbaatar"],["ne","북한","평양",39.04,125.75,"Asia/Pyongyang"],
+["se","베트남","하노이",21.03,105.85,"Asia/Ho_Chi_Minh"],["se","베트남","다낭",16.05,108.22,"Asia/Ho_Chi_Minh"],["se","베트남","호찌민",10.82,106.63,"Asia/Ho_Chi_Minh"],
+["se","태국","방콕",13.76,100.5,"Asia/Bangkok"],["se","태국","치앙마이",18.79,98.99,"Asia/Bangkok"],["se","태국","푸껫",7.88,98.39,"Asia/Bangkok"],
+["se","싱가포르","싱가포르",1.35,103.82,"Asia/Singapore"],
+["se","말레이시아","쿠알라룸푸르",3.14,101.69,"Asia/Kuala_Lumpur"],["se","말레이시아","코타키나발루",5.98,116.07,"Asia/Kuching"],
+["se","인도네시아","자카르타",-6.21,106.85,"Asia/Jakarta"],["se","인도네시아","덴파사르(발리)",-8.65,115.22,"Asia/Makassar"],
+["se","필리핀","마닐라",14.6,120.98,"Asia/Manila"],["se","필리핀","세부",10.32,123.89,"Asia/Manila"],
+["se","캄보디아","프놈펜",11.56,104.92,"Asia/Phnom_Penh"],["se","라오스","비엔티안",17.97,102.63,"Asia/Vientiane"],
+["se","미얀마","양곤",16.84,96.17,"Asia/Yangon"],["se","브루나이","반다르스리브가완",4.89,114.94,"Asia/Brunei"],["se","동티모르","딜리",-8.56,125.57,"Asia/Dili"]
+];
+const RG={ne:"동북아시아",se:"동남아시아"};
+const rad=Math.PI/180;
+function calc(lat,lon,y,m,d){
+ const jd=Date.UTC(y,m-1,d,12)/864e5+2440587.5, n=Math.round(jd-2451545+0.0008), Js=n-lon/360;
+ const M=(357.5291+0.98560028*Js)%360, Mr=M*rad;
+ const Cc=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr);
+ const L=((M+Cc+180+102.9372)%360)*rad;
+ const Jt=2451545+Js+0.0053*Math.sin(Mr)-0.0069*Math.sin(2*L);
+ const sd=Math.sin(L)*Math.sin(23.4397*rad), cd=Math.cos(Math.asin(sd)), ph=lat*rad;
+ const c=(Math.sin(-0.833*rad)-Math.sin(ph)*sd)/(Math.cos(ph)*cd);
+ if(c>1||c<-1)return null;
+ const w=Math.acos(c)/rad, D=J=>new Date((J-2440587.5)*864e5);
+ return{rise:D(Jt-w/360),set:D(Jt+w/360)};
+}
+const F={};
+function parts(tz,date){
+ F[tz]=F[tz]||new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"});
+ const o={};F[tz].formatToParts(date).forEach(p=>{if(p.type!=="literal")o[p.type]=+p.value});return o;
+}
+const mins=(tz,date)=>{const p=parts(tz,date);return p.hour*60+p.minute};
+const offset=(tz,date)=>{const p=parts(tz,date);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(date/6e4)*6e4)/6e4};
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function utcLabel(o){const s=o<0?"−":"+",a=Math.abs(o),h=Math.floor(a/60),mm=a%60;return"UTC"+s+h+(mm?":"+String(mm).padStart(2,"0"):"")}
+function kstDiff(o){const d=o-540;if(!d)return"서울과 같음";const h=Math.abs(d)/60;return"서울 "+(d>0?"+":"−")+h+"시간"}
+
+const $=id=>document.getElementById(id),out=$("out"),dt=$("dt");
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function rowHTML(r,showCountry){
+ const{c,rm,sm,off,now}=r,len=sm-rm;
+ const bar=`<div class="bar" role="img" aria-label="낮 ${hm(rm)}부터 ${hm(sm)}까지"><i style="left:${rm/14.4}%;width:${len/14.4}%"></i>${now==null?"":`<b style="left:${now/14.4}%"></b>`}</div>`;
+ return`<div class="row grid"><div class="nm">${c[2]}<small>${showCountry?c[1]+", ":""}${utcLabel(off)} (${kstDiff(off)})</small></div>${bar}<div class="t">${hm(rm)}</div><div class="t">${hm(sm)}</div><div class="len">${Math.floor(len/60)}시간 ${String(len%60).padStart(2,"0")}분</div></div>`;
+}
+const head=`<div class="grid hdr"><div></div><div class="axis"><div><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div></div><div class="t">일출</div><div class="t">일몰</div><div class="len">낮 길이</div></div>`;
+function render(){
+ const v=dt.value;if(!v)return;
+ const[y,m,d]=v.split("-").map(Number),reg=document.querySelector("input[name=reg]:checked").value,sort=$("sort").value,nowD=new Date();
+ const rows=C.filter(c=>reg==="all"||c[0]===reg).map(c=>{
+  const s=calc(c[3],c[4],y,m,d),noon=new Date(Date.UTC(y,m-1,d,12));
+  const p=parts(c[5],nowD),same=p.year===y&&p.month===m&&p.day===d;
+  return{c,u:s.rise.getTime(),rm:mins(c[5],s.rise),sm:mins(c[5],s.set),off:offset(c[5],noon),now:same?p.hour*60+p.minute:null};
+ });
+ let h="";
+ if(sort==="reg"){
+  const g={};rows.forEach(r=>{((g[r.c[0]]=g[r.c[0]]||{})[r.c[1]]=g[r.c[0]][r.c[1]]||[]).push(r)});
+  for(const k of["ne","se"]){if(!g[k])continue;h+=`<h2>${RG[k]}</h2>`+head;
+   for(const n in g[k])h+=`<div class="ctry">${n}</div>`+g[k][n].map(r=>rowHTML(r,false)).join("");}
+ }else{
+  rows.sort(sort==="rise"?(a,b)=>a.u-b.u:(a,b)=>(b.sm-b.rm)-(a.sm-a.rm));
+  h=head+rows.map(r=>rowHTML(r,true)).join("");
+ }
+ out.innerHTML=h;
+}
+dt.value=iso(new Date());
+$("today").onclick=()=>{dt.value=iso(new Date());render()};
+dt.onchange=render;$("sort").onchange=render;
+document.querySelectorAll("input[name=reg]").forEach(e=>e.onchange=render);
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
